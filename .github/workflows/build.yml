@@ -1,19 +1,14 @@
-name: Build Aether AI VST3 Sub-Host
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-jobs:
-  build-windows-vst3:
+build-windows-vst3:
     runs-on: windows-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Setup MSVC / MSBuild Environment
+        uses: microsoft/setup-msbuild@v2
+
       - name: Configure CMake (Fetch JUCE & Configure VST3 Sub-Host)
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+        run: cmake -B build -A x64
 
       - name: Build VST3 Release
         run: cmake --build build --config Release --target AetherAIHost_VST3
@@ -22,22 +17,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Aether-AI-Host-Windows-VST3
-          path: build/AetherAIHost_artefacts/Release/VST3/Aether AI Host.vst3
-
-  build-macos-vst3:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Configure CMake
-        run: cmake -B build -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
-
-      - name: Build VST3 Release
-        run: cmake --build build --config Release --target AetherAIHost_VST3
-
-      - name: Upload macOS VST3 Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Aether-AI-Host-macOS-VST3
           path: build/AetherAIHost_artefacts/Release/VST3/Aether AI Host.vst3
